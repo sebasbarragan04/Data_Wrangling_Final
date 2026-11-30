@@ -37,7 +37,7 @@ First we feed the data in, coming straight from the FFIEC HMDA page.
 ``` python
 import pandas as pd
 
-hmda = pd.read_csv('C://Users/sebib/Downloads/msamd_12420.csv', low_memory=False)
+hmda = pd.read_csv('msamd_12420.csv', low_memory=False)
 hmda.shape
 ```
 
@@ -138,7 +138,7 @@ df.dtypes
     dtype: object
 
 I created a new dataframe that shows the relevant columns from the
-orignal set.
+original set.
 
 Here is a breakdown of what each variable entails, per the FFIEC’s
 website:
@@ -533,7 +533,7 @@ reasons['reason'].value_counts()
     Name: count, dtype: int64
 
 To see the share of denials corresponding to each reason, I will divide
-the count for each by the total number fo denials:
+the count for each by the total number of denials:
 
 ``` python
 reasons['reason'].value_counts() / len(denials)
@@ -620,7 +620,7 @@ Conventional loans have the highest denial rate at about 18.1%, followed
 by FHA at 15.4%, USDA at 12.7%, and VA at 11.3%. USDA is based on only
 379 applications, so its rate is less reliable than the others.
 
-I want to make a visualization to better illustrate these resutls. I
+I want to make a visualization to better illustrate these results. I
 will make a table for these denial rates and turn them into percentages,
 then display them as a bar chart. I will also include a dashed line
 marking the overall denial rate of 17.1% to compare these results with
@@ -771,11 +771,11 @@ plt.show()
 
 ![](readme_files/figure-commonmark/cell-21-output-1.png)
 
-Keeping buckets in order shows the effects of DTI nicely: lower DTIs are
-denied less frequently, then there is a dramatic spike when it reaches
-50%. This aligns nicely with industry practice: DTIs over the 45%-50%
-mark are usually sujbect to harsher underwriting, so denial rates being
-higher makes sense.
+Keeping buckets in order shows the effects of DTI nicely: applicants
+between 20% and 49% DTI are denied at similar, low rates, then there is
+a dramatic spike once DTI reaches 50%. This aligns nicely with industry
+practice: DTIs over the 45%-50% mark are usually subject to harsher
+underwriting, so denial rates being higher makes sense.
 
 One unexpected result is that applicants with DTI below 20% are denied
 at about 21%, more than double the rate of applicants in the 20% to 49%
@@ -852,9 +852,9 @@ Coming from mortgage operations, I expected credit history to be the
 leading reason for denial. Instead, DTI is cited far more often, which
 lines up with the sharp DTI cliff found in Question 2.
 
-Similarily, to see whether denial reasons differ by loan type, I will
-now count each reason within each loan type and divide by that loan
-type’s number of denials.
+Similarly, to see whether denial reasons differ by loan type, I will now
+count each reason within each loan type and divide by that loan type’s
+number of denials.
 
 ``` python
 reasons_by_type = pd.crosstab(reasons['reason'], reasons['loan_type']) / denials['loan_type'].value_counts() * 100
@@ -902,7 +902,7 @@ that two out of three USDA applicants are denied. USDA’s overall denial
 rate is actually one of the lowest, at 12.7%. The program is designed
 for low-to-moderate income borrowers and caps household income, so its
 applicants tend to have less room in their budgets, which in turn
-skyrockerts their DTI. Since DTI includes the proposed mortgage payment,
+skyrockets their DTI. Since DTI includes the proposed mortgage payment,
 these borrowers aren’t necessarily taking on unusual amounts of debt. In
 a high-cost market like Austin, the new house payment alone can push
 them past the limit. That said, this is based on only 48 denials, so the
@@ -984,7 +984,7 @@ far above the 99th percentile of about \$1.8 million. To keep these
 values from distorting the model, I will drop applications with zero or
 negative income, as well as the top 1% of incomes and loan amounts. I
 will also drop the 5 “Not applicable” loan purpose applications, since
-that group is too small to have a significant effect.
+that group is too small to estimate reliably.
 
 ``` python
 model_df = model_df[model_df['income'] > 0]
@@ -1054,7 +1054,7 @@ model.summary2()
 |---------------------|------------------|-------------------|------------|
 | Model:              | Logit            | Method:           | MLE        |
 | Dependent Variable: | denied           | Pseudo R-squared: | 0.262      |
-| Date:               | 2026-11-30 11:02 | AIC:              | 31058.1611 |
+| Date:               | 2026-11-30 11:28 | AIC:              | 31058.1611 |
 | No. Observations:   | 47365            | BIC:              | 31215.9426 |
 | Df Model:           | 17               | Log-Likelihood:   | -15511.    |
 | Df Residuals:       | 47347            | LL-Null:          | -21029.    |
@@ -1169,23 +1169,23 @@ but it can’t be tested directly.
 - **No credit scores.** Lenders report them under HMDA, but they are
   removed from the public data for privacy. This is likely why the
   regression explains only part of the variation in denials (pseudo
-  R-squared of 0.26). THroughout the report, I have said that credit
-  history is likely the most reliable predictor for denials/ When the
-  time came to draw conlcusions fromt eh data, however, there was no way
-  to confirm this because credit scores and other credit history details
-  are protected by federal lending laws and are not public information.
-  This hinders the analysis for this kind of data - it doesn’t make it
-  obsolete, but it certainly prevents it from reaching its highest
-  potential. It’s worth keeping in mind that “credit history” can mean a
-  variety of things, ranging from previous mortgage lates that may
-  disqualify an application, a low credit score, collection accounts for
-  other credit lines, a troublesome backround check, among many others.
+  R-squared of 0.26). Throughout the report, I have pointed to credit
+  history as the most likely explanation for the denials the model can’t
+  account for, especially among low-DTI applicants. When the time came
+  to draw conclusions from the data, however, there was no way to
+  confirm this without access to credit data. This hinders the analysis
+  for this kind of data - it doesn’t make it obsolete, but it certainly
+  prevents it from reaching its highest potential. It’s worth keeping in
+  mind that “credit history” can mean a variety of things, ranging from
+  previous mortgage lates that may disqualify an application, a low
+  credit score, collection accounts for other credit lines, among many
+  others.
 - **Austin, 2025 only.** These results may not hold in other markets or
   interest rate environments. The national data set was much larger and
   could provide interesting insights, but the exercise for the Austin
   market works well to illustrate the point.
 - **First liens only.** Home equity loans and HELOCs were excluded, so
-  these findings apply to primary mortgages.
+  these findings apply to first mortgages.
 - **Self-reported denial reasons.** Lenders choose which reasons to
   list, and “Other” is the third most common, so the reasons don’t
   capture every factor behind a decision.
