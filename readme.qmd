@@ -1,18 +1,7 @@
 ---
 title: "Who Gets Denied? Mortgage Applications in Austin, 2025"
 author: Sebastian Barragan
-format:
-  html:
-    toc: true
-    toc-location: left
-    theme: lux
-    highlight-style: solarized
-    embed-resources: true
-    grid:
-      body-width: 1100px
-    fig-width: 8
-    fig-height: 4.5
-jupyter: python3
+format: gfm
 ---
 
 ## Introduction
